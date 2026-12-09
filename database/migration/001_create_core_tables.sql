@@ -6,3 +6,68 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 
 );
+
+CREATE TABLE users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    role_id BIGINT NOT NULL,
+
+    CONSTRAINT fk_user_roles
+        FOREIGN KEY (role_id)
+        REFERENCES roles(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    email VARCHAR(255) NOT NULL UNIQUE,
+    phone VARCHAR(30),
+    password_hash TEXT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE categories(
+id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+name VARCHAR(100) NOT NULL UNIQUE,
+description TEXT,
+is_active BOOLEAN NOT NULL DEFAULT TRUE,
+created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE tickets(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    created_by  BIGINT NOT NULL,
+    CONSTRAINT fk_tickets_users_created_by
+    FOREIGN KEY (created_by)
+    REFERENCES users(id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+    assigned_to BIGINT NULL,
+    CONSTRAINT fk_tickets_users_assigned_to
+    FOREIGN KEY (assigned_to)
+    REFERENCES users(id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+    category_id BIGINT NOT NULL,
+    CONSTRAINT fk_tickets_categories_category_id
+    FOREIGN KEY (category_id)
+    REFERENCES categories(id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    priority VARCHAR(30) NOT NULL DEFAULT 'MEDIUM',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   CONSTRAINT chk_tickets_status
+    CHECK (status IN (
+        'OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'
+    )),
+
+CONSTRAINT chk_tickets_priority
+    CHECK (priority IN (
+        'URGENT', 'HIGH', 'MEDIUM', 'LOW'
+    ))
+    
+);
