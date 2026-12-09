@@ -1,0 +1,8 @@
+#environment variable and secretes
+.env 
+.env.*
+!.env.example
+#dependencies
+node_modules/
+#log
+.log
